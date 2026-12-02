@@ -59,28 +59,32 @@ export function createDemoData(): WorkbenchData {
         name: "Central argument",
         weight: 30,
         maxScore: 4,
-        scoreNotes: "4: Precise and compelling · 3: Clear and relevant · 2: Present but broad · 1: Difficult to identify · 0: Missing",
+        scoreNotes:
+          "4: Precise and compelling · 3: Clear and relevant · 2: Present but broad · 1: Difficult to identify · 0: Missing",
       },
       {
         id: "criterion-evidence",
         name: "Evidence & reasoning",
         weight: 25,
         maxScore: 4,
-        scoreNotes: "4: Evidence is integrated and explained · 3: Relevant evidence with sound links · 2: Some evidence, limited reasoning · 1: Little relevant support · 0: Missing",
+        scoreNotes:
+          "4: Evidence is integrated and explained · 3: Relevant evidence with sound links · 2: Some evidence, limited reasoning · 1: Little relevant support · 0: Missing",
       },
       {
         id: "criterion-organization",
         name: "Organization",
         weight: 25,
         maxScore: 4,
-        scoreNotes: "4: Cohesive and purposeful · 3: Logical progression · 2: Uneven but understandable · 1: Difficult to follow · 0: Missing",
+        scoreNotes:
+          "4: Cohesive and purposeful · 3: Logical progression · 2: Uneven but understandable · 1: Difficult to follow · 0: Missing",
       },
       {
         id: "criterion-conventions",
         name: "Clarity & conventions",
         weight: 20,
         maxScore: 4,
-        scoreNotes: "4: Fluent and precise · 3: Clear with minor errors · 2: Errors sometimes distract · 1: Errors often obscure meaning · 0: Missing",
+        scoreNotes:
+          "4: Fluent and precise · 3: Clear with minor errors · 2: Errors sometimes distract · 1: Errors often obscure meaning · 0: Missing",
       },
     ],
   };
@@ -90,7 +94,8 @@ export function createDemoData(): WorkbenchData {
       id: "demo-evaluation-maya",
       learnerName: "Maya Chen",
       submissionTitle: "Water access policy · Draft 2",
-      submissionText: "The opening connects local water access to the wider policy question. Two source quotations would benefit from more explanation.",
+      submissionText:
+        "The opening connects local water access to the wider policy question. Two source quotations would benefit from more explanation.",
       scores: {
         "criterion-argument": 4,
         "criterion-evidence": 3,
@@ -103,7 +108,8 @@ export function createDemoData(): WorkbenchData {
       id: "demo-evaluation-iman",
       learnerName: "Iman Okafor",
       submissionTitle: "Community energy brief",
-      submissionText: "The sources are well chosen. The main claim and paragraph transitions still need a clearer connection.",
+      submissionText:
+        "The sources are well chosen. The main claim and paragraph transitions still need a clearer connection.",
       scores: {
         "criterion-argument": 2,
         "criterion-evidence": 3,
@@ -116,7 +122,8 @@ export function createDemoData(): WorkbenchData {
       id: "demo-evaluation-noah",
       learnerName: "Noah Patel",
       submissionTitle: "Public transport analysis",
-      submissionText: "The recommendation is supported by a helpful comparison. One section repeats an earlier point.",
+      submissionText:
+        "The recommendation is supported by a helpful comparison. One section repeats an earlier point.",
       scores: {
         "criterion-argument": 4,
         "criterion-evidence": 4,
@@ -282,7 +289,9 @@ export function createFeedbackDraft(
   }
 
   if (nextSteps.length === 0) {
-    nextSteps.push("Keep the score-level notes beside the next draft and check each criterion before submitting.");
+    nextSteps.push(
+      "Keep the score-level notes beside the next draft and check each criterion before submitting.",
+    );
   }
 
   return { strengths, improvements, nextSteps };

@@ -131,7 +131,9 @@ function Index() {
   const [learnerName, setLearnerName] = useState("");
   const [submissionTitle, setSubmissionTitle] = useState("");
   const [submissionText, setSubmissionText] = useState("");
-  const [formErrors, setFormErrors] = useState<{ learnerName?: string; submissionTitle?: string }>({});
+  const [formErrors, setFormErrors] = useState<{ learnerName?: string; submissionTitle?: string }>(
+    {},
+  );
   const [draft, setDraft] = useState<FeedbackDraft | null>(null);
   const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -145,7 +147,8 @@ function Index() {
 
   const activeRubric =
     data.rubrics.find((rubric) => rubric.id === data.activeRubricId) ?? data.rubrics[0];
-  const totalWeight = activeRubric?.criteria.reduce((sum, criterion) => sum + criterion.weight, 0) ?? 0;
+  const totalWeight =
+    activeRubric?.criteria.reduce((sum, criterion) => sum + criterion.weight, 0) ?? 0;
   const weightsAreValid = activeRubric !== undefined && Math.abs(totalWeight - 100) < 0.001;
   const currentPercentage = activeRubric ? calculateWeightedPercentage(activeRubric, scores) : 0;
   const currentResult = getEvaluationResult(currentPercentage);
@@ -254,7 +257,8 @@ function Index() {
       name: `Criterion ${activeRubric.criteria.length + 1}`,
       weight: 0,
       maxScore: 4,
-      scoreNotes: "4: Exceeds expectations · 3: Meets expectations · 2: Developing · 1: Beginning · 0: Missing",
+      scoreNotes:
+        "4: Exceeds expectations · 3: Meets expectations · 2: Developing · 1: Beginning · 0: Missing",
     };
     updateActiveRubric((rubric) => ({ ...rubric, criteria: [...rubric.criteria, criterion] }));
     setScores((current) => ({ ...current, [criterion.id]: 0 }));
@@ -417,11 +421,17 @@ function Index() {
     if (!file) return;
     try {
       const imported = parseBackupJson(await file.text());
-      if (!window.confirm("Replace the rubrics and evaluations saved in this browser with this backup?")) {
+      if (
+        !window.confirm(
+          "Replace the rubrics and evaluations saved in this browser with this backup?",
+        )
+      ) {
         return;
       }
       setData(imported);
-      setScores(makeScoreMap(imported.rubrics.find((rubric) => rubric.id === imported.activeRubricId)));
+      setScores(
+        makeScoreMap(imported.rubrics.find((rubric) => rubric.id === imported.activeRubricId)),
+      );
       setDraft(null);
       setEditingEvaluationId(null);
       setStatusMessage("Backup imported.");
@@ -474,10 +484,15 @@ function Index() {
             <span className="app-brand-mark" aria-hidden="true">
               <ClipboardCheck />
             </span>
-            <span className="app-brand-name">Rubric <span>Workbench</span></span>
+            <span className="app-brand-name">
+              Rubric <span>Workbench</span>
+            </span>
           </a>
           <div className="app-header-actions">
-            <span className={`save-indicator ${storageError ? "save-indicator-error" : ""}`} aria-live="polite">
+            <span
+              className={`save-indicator ${storageError ? "save-indicator-error" : ""}`}
+              aria-live="polite"
+            >
               <span className="save-indicator-dot" aria-hidden="true" />
               {storageError ? "Local save unavailable" : "Saved in this browser"}
             </span>
@@ -494,7 +509,13 @@ function Index() {
               variant="ghost"
               size="sm"
               className="header-tool-button"
-              onClick={() => downloadText("rubric-workbench-backup.json", createBackupJson(data), "application/json;charset=utf-8")}
+              onClick={() =>
+                downloadText(
+                  "rubric-workbench-backup.json",
+                  createBackupJson(data),
+                  "application/json;charset=utf-8",
+                )
+              }
               title="Export a complete JSON backup"
             >
               <Download aria-hidden="true" />
@@ -552,15 +573,21 @@ function Index() {
       </nav>
 
       <main className="workspace-main">
-        <p className="sr-only" role="status" aria-live="polite">{statusMessage}</p>
+        <p className="sr-only" role="status" aria-live="polite">
+          {statusMessage}
+        </p>
 
         {activeView === "builder" && (
           <section id="panel-builder" role="tabpanel" aria-labelledby="tab-builder" tabIndex={0}>
             <div className="page-heading">
               <div>
-                <p className="eyebrow">ASSESSMENT DESIGN <span> / </span> RUBRIC</p>
+                <p className="eyebrow">
+                  ASSESSMENT DESIGN <span> / </span> RUBRIC
+                </p>
                 <h1>Build a rubric</h1>
-                <p className="page-subtitle">Set the criteria, weighting, and score-level guidance.</p>
+                <p className="page-subtitle">
+                  Set the criteria, weighting, and score-level guidance.
+                </p>
               </div>
               <div className="page-heading-actions">
                 <Button variant="outline" onClick={loadSampleRubric}>
@@ -574,7 +601,9 @@ function Index() {
 
             <div className="rubric-switcher-row">
               <div className="field-group rubric-selector-group">
-                <label className="field-label" htmlFor="active-rubric">Active rubric</label>
+                <label className="field-label" htmlFor="active-rubric">
+                  Active rubric
+                </label>
                 <select
                   id="active-rubric"
                   className="field-select rubric-selector"
@@ -583,16 +612,22 @@ function Index() {
                   disabled={data.rubrics.length === 0}
                 >
                   {data.rubrics.map((rubric) => (
-                    <option key={rubric.id} value={rubric.id}>{rubric.title || "Untitled rubric"}</option>
+                    <option key={rubric.id} value={rubric.id}>
+                      {rubric.title || "Untitled rubric"}
+                    </option>
                   ))}
                 </select>
               </div>
-              <div className={`weight-summary ${weightsAreValid ? "weight-summary-valid" : "weight-summary-warning"}`}>
+              <div
+                className={`weight-summary ${weightsAreValid ? "weight-summary-valid" : "weight-summary-warning"}`}
+              >
                 <div className="weight-summary-copy">
                   <span className="weight-summary-label">TOTAL WEIGHT</span>
                   <strong>{formatPercent(totalWeight)}</strong>
                   <span className="weight-summary-status">
-                    {weightsAreValid ? "Balanced" : `${formatPercent(Math.abs(100 - totalWeight))} ${totalWeight < 100 ? "remaining" : "over"}`}
+                    {weightsAreValid
+                      ? "Balanced"
+                      : `${formatPercent(Math.abs(100 - totalWeight))} ${totalWeight < 100 ? "remaining" : "over"}`}
                   </span>
                 </div>
                 <progress
@@ -606,14 +641,21 @@ function Index() {
 
             <div className="rubric-title-row">
               <div className="field-group rubric-title-field">
-                <label className="field-label" htmlFor="rubric-title">Assessment title</label>
+                <label className="field-label" htmlFor="rubric-title">
+                  Assessment title
+                </label>
                 <Input
                   id="rubric-title"
                   value={activeRubric?.title ?? ""}
                   placeholder="Name this assessment"
                   maxLength={100}
                   disabled={!activeRubric}
-                  onChange={(event) => updateActiveRubric((rubric) => ({ ...rubric, title: event.currentTarget.value }))}
+                  onChange={(event) =>
+                    updateActiveRubric((rubric) => ({
+                      ...rubric,
+                      title: event.currentTarget.value,
+                    }))
+                  }
                 />
               </div>
               <div className="rubric-criterion-count">
@@ -633,19 +675,27 @@ function Index() {
                 </div>
                 {activeRubric.criteria.map((criterion, index) => (
                   <div className="criterion-editor" key={criterion.id}>
-                    <div className="criterion-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
+                    <div className="criterion-index" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </div>
                     <div className="field-group">
-                      <label className="field-label" htmlFor={`criterion-name-${criterion.id}`}>Criterion name</label>
+                      <label className="field-label" htmlFor={`criterion-name-${criterion.id}`}>
+                        Criterion name
+                      </label>
                       <Input
                         id={`criterion-name-${criterion.id}`}
                         value={criterion.name}
                         maxLength={80}
                         aria-label={`Criterion ${index + 1} name`}
-                        onChange={(event) => updateCriterion(criterion.id, { name: event.currentTarget.value })}
+                        onChange={(event) =>
+                          updateCriterion(criterion.id, { name: event.currentTarget.value })
+                        }
                       />
                     </div>
                     <div className="field-group">
-                      <label className="field-label" htmlFor={`criterion-weight-${criterion.id}`}>Weight %</label>
+                      <label className="field-label" htmlFor={`criterion-weight-${criterion.id}`}>
+                        Weight %
+                      </label>
                       <Input
                         id={`criterion-weight-${criterion.id}`}
                         type="number"
@@ -653,11 +703,17 @@ function Index() {
                         max="100"
                         step="0.1"
                         value={criterion.weight}
-                        onChange={(event) => updateCriterion(criterion.id, { weight: Math.max(0, Number(event.currentTarget.value) || 0) })}
+                        onChange={(event) =>
+                          updateCriterion(criterion.id, {
+                            weight: Math.max(0, Number(event.currentTarget.value) || 0),
+                          })
+                        }
                       />
                     </div>
                     <div className="field-group">
-                      <label className="field-label" htmlFor={`criterion-max-${criterion.id}`}>Max score</label>
+                      <label className="field-label" htmlFor={`criterion-max-${criterion.id}`}>
+                        Max score
+                      </label>
                       <Input
                         id={`criterion-max-${criterion.id}`}
                         type="number"
@@ -665,18 +721,29 @@ function Index() {
                         max="20"
                         step="1"
                         value={criterion.maxScore}
-                        onChange={(event) => updateCriterion(criterion.id, { maxScore: Math.max(1, Math.min(20, Math.round(Number(event.currentTarget.value) || 1))) })}
+                        onChange={(event) =>
+                          updateCriterion(criterion.id, {
+                            maxScore: Math.max(
+                              1,
+                              Math.min(20, Math.round(Number(event.currentTarget.value) || 1)),
+                            ),
+                          })
+                        }
                       />
                     </div>
                     <div className="field-group criterion-notes-field">
-                      <label className="field-label" htmlFor={`criterion-notes-${criterion.id}`}>Score-level notes</label>
+                      <label className="field-label" htmlFor={`criterion-notes-${criterion.id}`}>
+                        Score-level notes
+                      </label>
                       <Textarea
                         id={`criterion-notes-${criterion.id}`}
                         value={criterion.scoreNotes}
                         rows={2}
                         maxLength={360}
                         placeholder="4: Exceeds · 3: Meets · 2: Developing · 1: Beginning · 0: Missing"
-                        onChange={(event) => updateCriterion(criterion.id, { scoreNotes: event.currentTarget.value })}
+                        onChange={(event) =>
+                          updateCriterion(criterion.id, { scoreNotes: event.currentTarget.value })
+                        }
                       />
                     </div>
                     <Button
@@ -694,7 +761,9 @@ function Index() {
               </div>
             ) : (
               <div className="empty-state criterion-empty-state">
-                <span className="empty-state-icon"><BookOpen aria-hidden="true" /></span>
+                <span className="empty-state-icon">
+                  <BookOpen aria-hidden="true" />
+                </span>
                 <h2>No criteria yet</h2>
                 <p>Add the first criterion to start shaping this rubric.</p>
               </div>
@@ -703,7 +772,8 @@ function Index() {
             {activeRubric && !weightsAreValid && (
               <p className="weight-warning-note" role="alert">
                 <TriangleAlert aria-hidden="true" />
-                Rubric weights must total 100%. Normalize them or edit the percentages before scoring.
+                Rubric weights must total 100%. Normalize them or edit the percentages before
+                scoring.
               </p>
             )}
 
@@ -711,7 +781,11 @@ function Index() {
               <Button variant="outline" onClick={addCriterion} disabled={!activeRubric}>
                 <Plus aria-hidden="true" /> Add criterion
               </Button>
-              <Button variant="secondary" onClick={normalizeWeights} disabled={!activeRubric || activeRubric.criteria.length === 0 || weightsAreValid}>
+              <Button
+                variant="secondary"
+                onClick={normalizeWeights}
+                disabled={!activeRubric || activeRubric.criteria.length === 0 || weightsAreValid}
+              >
                 <Check aria-hidden="true" /> Normalize to 100%
               </Button>
             </div>
@@ -722,12 +796,16 @@ function Index() {
           <section id="panel-evaluate" role="tabpanel" aria-labelledby="tab-evaluate" tabIndex={0}>
             <div className="page-heading">
               <div>
-                <p className="eyebrow">ASSESSMENT WORKSPACE <span> / </span> SCORING</p>
+                <p className="eyebrow">
+                  ASSESSMENT WORKSPACE <span> / </span> SCORING
+                </p>
                 <h1>Evaluate a submission</h1>
                 <p className="page-subtitle">Score each criterion, then shape the feedback.</p>
               </div>
               <div className="field-group evaluation-rubric-select">
-                <label className="field-label" htmlFor="evaluation-rubric">Active rubric</label>
+                <label className="field-label" htmlFor="evaluation-rubric">
+                  Active rubric
+                </label>
                 <select
                   id="evaluation-rubric"
                   className="field-select"
@@ -735,17 +813,28 @@ function Index() {
                   onChange={(event) => selectRubric(event.currentTarget.value)}
                   disabled={data.rubrics.length === 0}
                 >
-                  {data.rubrics.map((rubric) => <option key={rubric.id} value={rubric.id}>{rubric.title}</option>)}
+                  {data.rubrics.map((rubric) => (
+                    <option key={rubric.id} value={rubric.id}>
+                      {rubric.title}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
             {!activeRubric ? (
               <div className="empty-state">
-                <span className="empty-state-icon"><ClipboardCheck aria-hidden="true" /></span>
+                <span className="empty-state-icon">
+                  <ClipboardCheck aria-hidden="true" />
+                </span>
                 <h2>No active rubric</h2>
                 <p>Create a rubric or load the sample to begin an evaluation.</p>
-                <Button onClick={() => { setActiveView("builder"); loadSampleRubric(); }}>
+                <Button
+                  onClick={() => {
+                    setActiveView("builder");
+                    loadSampleRubric();
+                  }}
+                >
                   <BookOpen aria-hidden="true" /> Load Sample Rubric
                 </Button>
               </div>
@@ -754,7 +843,9 @@ function Index() {
                 <div className="evaluation-form-column">
                   <div className="evaluation-metadata">
                     <div className="field-group">
-                      <label className="field-label" htmlFor="learner-name">Learner / candidate</label>
+                      <label className="field-label" htmlFor="learner-name">
+                        Learner / candidate
+                      </label>
                       <Input
                         id="learner-name"
                         autoComplete="name"
@@ -763,33 +854,58 @@ function Index() {
                         aria-describedby={formErrors.learnerName ? "learner-name-error" : undefined}
                         placeholder="Name"
                         maxLength={100}
-                        onChange={(event) => { setLearnerName(event.currentTarget.value); setFormErrors({}); setDraft(null); }}
+                        onChange={(event) => {
+                          setLearnerName(event.currentTarget.value);
+                          setFormErrors({});
+                          setDraft(null);
+                        }}
                       />
-                      {formErrors.learnerName && <span className="field-error" id="learner-name-error">{formErrors.learnerName}</span>}
+                      {formErrors.learnerName && (
+                        <span className="field-error" id="learner-name-error">
+                          {formErrors.learnerName}
+                        </span>
+                      )}
                     </div>
                     <div className="field-group">
-                      <label className="field-label" htmlFor="submission-title">Submission title / ID</label>
+                      <label className="field-label" htmlFor="submission-title">
+                        Submission title / ID
+                      </label>
                       <Input
                         id="submission-title"
                         value={submissionTitle}
                         aria-invalid={Boolean(formErrors.submissionTitle)}
-                        aria-describedby={formErrors.submissionTitle ? "submission-title-error" : undefined}
+                        aria-describedby={
+                          formErrors.submissionTitle ? "submission-title-error" : undefined
+                        }
                         placeholder="Title or reference ID"
                         maxLength={120}
-                        onChange={(event) => { setSubmissionTitle(event.currentTarget.value); setFormErrors({}); setDraft(null); }}
+                        onChange={(event) => {
+                          setSubmissionTitle(event.currentTarget.value);
+                          setFormErrors({});
+                          setDraft(null);
+                        }}
                       />
-                      {formErrors.submissionTitle && <span className="field-error" id="submission-title-error">{formErrors.submissionTitle}</span>}
+                      {formErrors.submissionTitle && (
+                        <span className="field-error" id="submission-title-error">
+                          {formErrors.submissionTitle}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="field-group submission-notes-group">
-                    <label className="field-label" htmlFor="submission-notes">Submission notes / text</label>
+                    <label className="field-label" htmlFor="submission-notes">
+                      Submission notes / text
+                    </label>
                     <Textarea
                       id="submission-notes"
                       value={submissionText}
                       rows={4}
                       placeholder="Paste or type notes and submission excerpts"
-                      onChange={(event) => { setSubmissionText(event.currentTarget.value); setDraft(null); }}
+                      onChange={(event) => {
+                        setSubmissionText(event.currentTarget.value);
+                        setDraft(null);
+                      }}
                     />
                   </div>
 
@@ -798,12 +914,16 @@ function Index() {
                       <p className="eyebrow">CRITERION SCORES</p>
                       <h2>{activeRubric.title || "Untitled rubric"}</h2>
                     </div>
-                    <span className="score-section-count">{activeRubric.criteria.length} criteria</span>
+                    <span className="score-section-count">
+                      {activeRubric.criteria.length} criteria
+                    </span>
                   </div>
 
                   {!weightsAreValid && activeRubric.criteria.length > 0 && (
                     <p className="score-weight-note">
-                      <TriangleAlert aria-hidden="true" /> Weights total {formatPercent(totalWeight)}; the score is normalized against the active total.
+                      <TriangleAlert aria-hidden="true" /> Weights total{" "}
+                      {formatPercent(totalWeight)}; the score is normalized against the active
+                      total.
                     </p>
                   )}
 
@@ -811,21 +931,36 @@ function Index() {
                     <div className="score-criteria-list">
                       {activeRubric.criteria.map((criterion, index) => {
                         const selectedScore = scores[criterion.id] ?? 0;
-                        const scoreOptions = Array.from({ length: Math.floor(criterion.maxScore) + 1 }, (_, score) => score);
+                        const scoreOptions = Array.from(
+                          { length: Math.floor(criterion.maxScore) + 1 },
+                          (_, score) => score,
+                        );
                         return (
                           <article className="score-criterion" key={criterion.id}>
                             <div className="score-criterion-main">
-                              <span className="criterion-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                              <span className="criterion-index" aria-hidden="true">
+                                {String(index + 1).padStart(2, "0")}
+                              </span>
                               <div>
                                 <h3>{criterion.name || `Criterion ${index + 1}`}</h3>
-                                <p>{criterion.weight}% weight <span aria-hidden="true">·</span> max {criterion.maxScore}</p>
-                                {criterion.scoreNotes && <p className="score-guide">{criterion.scoreNotes}</p>}
+                                <p>
+                                  {criterion.weight}% weight <span aria-hidden="true">·</span> max{" "}
+                                  {criterion.maxScore}
+                                </p>
+                                {criterion.scoreNotes && (
+                                  <p className="score-guide">{criterion.scoreNotes}</p>
+                                )}
                               </div>
                             </div>
                             <div className="score-control">
                               <div className="score-control-topline">
-                                <label className="field-label" htmlFor={`score-${criterion.id}`}>Score</label>
-                                <span>{selectedScore} <span aria-hidden="true">/</span> {criterion.maxScore}</span>
+                                <label className="field-label" htmlFor={`score-${criterion.id}`}>
+                                  Score
+                                </label>
+                                <span>
+                                  {selectedScore} <span aria-hidden="true">/</span>{" "}
+                                  {criterion.maxScore}
+                                </span>
                               </div>
                               <Input
                                 id={`score-${criterion.id}`}
@@ -835,9 +970,15 @@ function Index() {
                                 step="1"
                                 value={selectedScore}
                                 aria-label={`${criterion.name} score out of ${criterion.maxScore}`}
-                                onChange={(event) => updateScore(criterion, Number(event.currentTarget.value) || 0)}
+                                onChange={(event) =>
+                                  updateScore(criterion, Number(event.currentTarget.value) || 0)
+                                }
                               />
-                              <div className="quick-score-buttons" role="group" aria-label={`Quick score for ${criterion.name}`}>
+                              <div
+                                className="quick-score-buttons"
+                                role="group"
+                                aria-label={`Quick score for ${criterion.name}`}
+                              >
                                 {scoreOptions.map((score) => (
                                   <Button
                                     key={score}
@@ -860,7 +1001,9 @@ function Index() {
                     <div className="empty-state compact-empty-state">
                       <h2>No criteria in this rubric</h2>
                       <p>Add at least one criterion before evaluating.</p>
-                      <Button variant="outline" onClick={() => setActiveView("builder")}><BookOpen aria-hidden="true" /> Open Rubric Builder</Button>
+                      <Button variant="outline" onClick={() => setActiveView("builder")}>
+                        <BookOpen aria-hidden="true" /> Open Rubric Builder
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -868,8 +1011,12 @@ function Index() {
                 <aside className="score-summary" aria-label="Evaluation result">
                   <p className="eyebrow">LIVE RESULT</p>
                   <div className="score-summary-value-row">
-                    <strong className="score-summary-value">{formatPercent(currentPercentage)}</strong>
-                    <span className={`status-badge ${currentResult.status === "pass" ? "status-pass" : "status-review"}`}>
+                    <strong className="score-summary-value">
+                      {formatPercent(currentPercentage)}
+                    </strong>
+                    <span
+                      className={`status-badge ${currentResult.status === "pass" ? "status-pass" : "status-review"}`}
+                    >
                       {currentResult.status === "pass" ? "Pass" : "Needs revision"}
                     </span>
                   </div>
@@ -877,14 +1024,20 @@ function Index() {
                     <span>Letter grade</span>
                     <strong>{currentResult.grade}</strong>
                   </div>
-                  <progress className="score-progress" value={currentPercentage} max={100} aria-label={`Weighted score ${formatPercent(currentPercentage)}`} />
+                  <progress
+                    className="score-progress"
+                    value={currentPercentage}
+                    max={100}
+                    aria-label={`Weighted score ${formatPercent(currentPercentage)}`}
+                  />
                   <p className="passing-note">Passing score · {PASS_THRESHOLD}%</p>
 
                   <div className="result-breakdown">
                     <span className="eyebrow">WEIGHTED BREAKDOWN</span>
                     {activeRubric.criteria.map((criterion) => {
                       const score = scores[criterion.id] ?? 0;
-                      const percent = criterion.maxScore > 0 ? (score / criterion.maxScore) * 100 : 0;
+                      const percent =
+                        criterion.maxScore > 0 ? (score / criterion.maxScore) * 100 : 0;
                       return (
                         <div className="breakdown-row" key={criterion.id}>
                           <span>{criterion.name || "Untitled criterion"}</span>
@@ -892,7 +1045,9 @@ function Index() {
                         </div>
                       );
                     })}
-                    {activeRubric.criteria.length === 0 && <p className="muted-copy">No scores to calculate.</p>}
+                    {activeRubric.criteria.length === 0 && (
+                      <p className="muted-copy">No scores to calculate.</p>
+                    )}
                   </div>
 
                   {activeRubric.criteria.length > 0 && (
@@ -900,8 +1055,13 @@ function Index() {
                       <Button className="action-button-wide" onClick={generateFeedback}>
                         <Sparkles aria-hidden="true" /> Generate Feedback Draft
                       </Button>
-                      <Button className="action-button-wide" variant="outline" onClick={saveEvaluation}>
-                        <Save aria-hidden="true" /> {editingEvaluationId ? "Save changes" : "Save Evaluation"}
+                      <Button
+                        className="action-button-wide"
+                        variant="outline"
+                        onClick={saveEvaluation}
+                      >
+                        <Save aria-hidden="true" />{" "}
+                        {editingEvaluationId ? "Save changes" : "Save Evaluation"}
                       </Button>
                     </div>
                   )}
@@ -909,15 +1069,34 @@ function Index() {
                   {draft && (
                     <div className="feedback-draft" aria-live="polite">
                       <div className="feedback-draft-heading">
-                        <div><p className="eyebrow">FEEDBACK DRAFT</p><h2>Structured feedback</h2></div>
-                        <Button variant="ghost" size="icon" aria-label="Copy feedback draft" title="Copy feedback" onClick={copyFeedback}>
-                          {copyMessage === "Feedback copied." ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        <div>
+                          <p className="eyebrow">FEEDBACK DRAFT</p>
+                          <h2>Structured feedback</h2>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Copy feedback draft"
+                          title="Copy feedback"
+                          onClick={copyFeedback}
+                        >
+                          {copyMessage === "Feedback copied." ? (
+                            <Check aria-hidden="true" />
+                          ) : (
+                            <Copy aria-hidden="true" />
+                          )}
                         </Button>
                       </div>
                       <FeedbackSection title="Strengths" items={draft.strengths} tone="strength" />
-                      <FeedbackSection title="Areas for improvement" items={draft.improvements} tone="improvement" />
+                      <FeedbackSection
+                        title="Areas for improvement"
+                        items={draft.improvements}
+                        tone="improvement"
+                      />
                       <FeedbackSection title="Next steps" items={draft.nextSteps} tone="next" />
-                      <p className="copy-message" aria-live="polite">{copyMessage}</p>
+                      <p className="copy-message" aria-live="polite">
+                        {copyMessage}
+                      </p>
                     </div>
                   )}
                 </aside>
@@ -927,12 +1106,21 @@ function Index() {
         )}
 
         {activeView === "submissions" && (
-          <section id="panel-submissions" role="tabpanel" aria-labelledby="tab-submissions" tabIndex={0}>
+          <section
+            id="panel-submissions"
+            role="tabpanel"
+            aria-labelledby="tab-submissions"
+            tabIndex={0}
+          >
             <div className="page-heading">
               <div>
-                <p className="eyebrow">ASSESSMENT RECORDS <span> / </span> REPORTING</p>
+                <p className="eyebrow">
+                  ASSESSMENT RECORDS <span> / </span> REPORTING
+                </p>
                 <h1>Submissions &amp; export</h1>
-                <p className="page-subtitle">Review saved evaluations and export the current selection.</p>
+                <p className="page-subtitle">
+                  Review saved evaluations and export the current selection.
+                </p>
               </div>
               <div className="submissions-heading-count">
                 <Users aria-hidden="true" />
@@ -952,23 +1140,48 @@ function Index() {
                 />
               </div>
               <div className="field-group compact-filter">
-                <label className="field-label" htmlFor="status-filter">Status</label>
-                <select id="status-filter" className="field-select" value={statusFilter} onChange={(event) => setStatusFilter(event.currentTarget.value as StatusFilter)}>
+                <label className="field-label" htmlFor="status-filter">
+                  Status
+                </label>
+                <select
+                  id="status-filter"
+                  className="field-select"
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.currentTarget.value as StatusFilter)}
+                >
                   <option value="all">All statuses</option>
                   <option value="pass">Pass</option>
                   <option value="needs-revision">Needs revision</option>
                 </select>
               </div>
               <div className="field-group compact-filter minimum-score-filter">
-                <label className="field-label" htmlFor="minimum-score">Minimum score</label>
+                <label className="field-label" htmlFor="minimum-score">
+                  Minimum score
+                </label>
                 <div className="input-suffix-wrap">
-                  <Input id="minimum-score" type="number" min="0" max="100" step="1" placeholder="0" value={minimumScore} onChange={(event) => setMinimumScore(event.currentTarget.value)} />
+                  <Input
+                    id="minimum-score"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    placeholder="0"
+                    value={minimumScore}
+                    onChange={(event) => setMinimumScore(event.currentTarget.value)}
+                  />
                   <span>%</span>
                 </div>
               </div>
               <div className="field-group compact-filter sort-filter">
-                <label className="field-label" htmlFor="sort-order">Sort by</label>
-                <select id="sort-order" className="field-select" value={sortOrder} onChange={(event) => setSortOrder(event.currentTarget.value as SortOrder)}>
+                <label className="field-label" htmlFor="sort-order">
+                  Sort by
+                </label>
+                <select
+                  id="sort-order"
+                  className="field-select"
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.currentTarget.value as SortOrder)}
+                >
                   <option value="newest">Newest first</option>
                   <option value="oldest">Oldest first</option>
                   <option value="highest">Highest score</option>
@@ -976,17 +1189,30 @@ function Index() {
                 </select>
               </div>
               <div className="export-actions">
-                <Button variant="outline" size="sm" disabled={filteredEvaluations.length === 0} onClick={exportFilteredCsv}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={filteredEvaluations.length === 0}
+                  onClick={exportFilteredCsv}
+                >
                   <Download aria-hidden="true" /> CSV
                 </Button>
-                <Button variant="outline" size="sm" disabled={filteredEvaluations.length === 0} onClick={exportFilteredJson}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={filteredEvaluations.length === 0}
+                  onClick={exportFilteredJson}
+                >
                   <FileJson aria-hidden="true" /> JSON
                 </Button>
               </div>
             </div>
 
             <div className="results-count-row">
-              <span><strong>{filteredEvaluations.length}</strong> of {data.evaluations.length} evaluations</span>
+              <span>
+                <strong>{filteredEvaluations.length}</strong> of {data.evaluations.length}{" "}
+                evaluations
+              </span>
               <span className="results-count-label">FILTERED RESULTS</span>
             </div>
 
@@ -996,16 +1222,35 @@ function Index() {
                   <div>
                     <p className="eyebrow">EVALUATION DETAIL</p>
                     <h2 id="inspection-title">{inspectedEvaluation.learnerName}</h2>
-                    <p>{inspectedEvaluation.submissionTitle} <span aria-hidden="true">·</span> {inspectedEvaluation.rubricSnapshot.title}</p>
+                    <p>
+                      {inspectedEvaluation.submissionTitle} <span aria-hidden="true">·</span>{" "}
+                      {inspectedEvaluation.rubricSnapshot.title}
+                    </p>
                   </div>
                   <div className="inspector-actions">
-                    <Button variant="outline" size="sm" onClick={() => reloadEvaluation(inspectedEvaluation)}><FileText aria-hidden="true" /> Reload to edit</Button>
-                    <Button variant="ghost" size="icon" aria-label="Close evaluation details" title="Close details" onClick={() => setInspectedEvaluationId(null)}><X aria-hidden="true" /></Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => reloadEvaluation(inspectedEvaluation)}
+                    >
+                      <FileText aria-hidden="true" /> Reload to edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close evaluation details"
+                      title="Close details"
+                      onClick={() => setInspectedEvaluationId(null)}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
                   </div>
                 </div>
                 <div className="inspector-score-row">
                   <strong>{formatPercent(inspectedEvaluation.scorePercentage)}</strong>
-                  <span className={`status-badge ${inspectedEvaluation.status === "pass" ? "status-pass" : "status-review"}`}>
+                  <span
+                    className={`status-badge ${inspectedEvaluation.status === "pass" ? "status-pass" : "status-review"}`}
+                  >
                     {inspectedEvaluation.status === "pass" ? "Pass" : "Needs revision"}
                   </span>
                   <span>Grade {inspectedEvaluation.grade}</span>
@@ -1015,7 +1260,9 @@ function Index() {
                   {inspectedEvaluation.rubricSnapshot.criteria.map((criterion) => (
                     <div className="inspector-criterion-row" key={criterion.id}>
                       <span>{criterion.name}</span>
-                      <span>{inspectedEvaluation.scores[criterion.id] ?? 0} / {criterion.maxScore}</span>
+                      <span>
+                        {inspectedEvaluation.scores[criterion.id] ?? 0} / {criterion.maxScore}
+                      </span>
                       <span>{criterion.weight}% weight</span>
                     </div>
                   ))}
@@ -1027,9 +1274,21 @@ function Index() {
                   </div>
                 )}
                 <div className="inspector-feedback-grid">
-                  <FeedbackSection title="Strengths" items={inspectedEvaluation.feedback.strengths} tone="strength" />
-                  <FeedbackSection title="Areas for improvement" items={inspectedEvaluation.feedback.improvements} tone="improvement" />
-                  <FeedbackSection title="Next steps" items={inspectedEvaluation.feedback.nextSteps} tone="next" />
+                  <FeedbackSection
+                    title="Strengths"
+                    items={inspectedEvaluation.feedback.strengths}
+                    tone="strength"
+                  />
+                  <FeedbackSection
+                    title="Areas for improvement"
+                    items={inspectedEvaluation.feedback.improvements}
+                    tone="improvement"
+                  />
+                  <FeedbackSection
+                    title="Next steps"
+                    items={inspectedEvaluation.feedback.nextSteps}
+                    tone="next"
+                  />
                 </div>
               </section>
             )}
@@ -1045,7 +1304,9 @@ function Index() {
                       <th scope="col">SCORE</th>
                       <th scope="col">STATUS</th>
                       <th scope="col">SAVED</th>
-                      <th scope="col"><span className="sr-only">Actions</span></th>
+                      <th scope="col">
+                        <span className="sr-only">Actions</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1058,26 +1319,48 @@ function Index() {
                               className="table-primary-link"
                               type="button"
                               aria-expanded={isInspected}
-                              onClick={() => setInspectedEvaluationId(isInspected ? null : evaluation.id)}
+                              onClick={() =>
+                                setInspectedEvaluationId(isInspected ? null : evaluation.id)
+                              }
                             >
                               {evaluation.learnerName}
                             </button>
                           </td>
                           <td>{evaluation.submissionTitle}</td>
                           <td>{evaluation.rubricSnapshot.title}</td>
-                          <td><strong className="table-score">{formatPercent(evaluation.scorePercentage)}</strong><span className="table-grade">{evaluation.grade}</span></td>
                           <td>
-                            <span className={`status-badge ${evaluation.status === "pass" ? "status-pass" : "status-review"}`}>
+                            <strong className="table-score">
+                              {formatPercent(evaluation.scorePercentage)}
+                            </strong>
+                            <span className="table-grade">{evaluation.grade}</span>
+                          </td>
+                          <td>
+                            <span
+                              className={`status-badge ${evaluation.status === "pass" ? "status-pass" : "status-review"}`}
+                            >
                               {evaluation.status === "pass" ? "Pass" : "Needs revision"}
                             </span>
                           </td>
                           <td className="saved-date-cell">{formatDate(evaluation.savedAt)}</td>
                           <td>
                             <div className="table-actions">
-                              <Button variant="ghost" size="icon" aria-label={`Reload ${evaluation.learnerName}'s evaluation`} title="Reload evaluation" onClick={() => reloadEvaluation(evaluation)}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Reload ${evaluation.learnerName}'s evaluation`}
+                                title="Reload evaluation"
+                                onClick={() => reloadEvaluation(evaluation)}
+                              >
                                 <FileText aria-hidden="true" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="delete-evaluation-button" aria-label={`Delete ${evaluation.learnerName}'s evaluation`} title="Delete evaluation" onClick={() => deleteEvaluation(evaluation)}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="delete-evaluation-button"
+                                aria-label={`Delete ${evaluation.learnerName}'s evaluation`}
+                                title="Delete evaluation"
+                                onClick={() => deleteEvaluation(evaluation)}
+                              >
                                 <Trash2 aria-hidden="true" />
                               </Button>
                             </div>
@@ -1090,30 +1373,60 @@ function Index() {
               </div>
             ) : (
               <div className="empty-state submissions-empty-state">
-                <span className="empty-state-icon"><FileText aria-hidden="true" /></span>
-                <h2>{data.evaluations.length === 0 ? "No saved evaluations" : "No matching evaluations"}</h2>
-                <p>{data.evaluations.length === 0 ? "Saved assessments will appear here." : "Try changing the search or filters."}</p>
-                {data.evaluations.length === 0 && <Button variant="outline" onClick={() => setActiveView("evaluate")}><ClipboardCheck aria-hidden="true" /> Evaluate a submission</Button>}
+                <span className="empty-state-icon">
+                  <FileText aria-hidden="true" />
+                </span>
+                <h2>
+                  {data.evaluations.length === 0
+                    ? "No saved evaluations"
+                    : "No matching evaluations"}
+                </h2>
+                <p>
+                  {data.evaluations.length === 0
+                    ? "Saved assessments will appear here."
+                    : "Try changing the search or filters."}
+                </p>
+                {data.evaluations.length === 0 && (
+                  <Button variant="outline" onClick={() => setActiveView("evaluate")}>
+                    <ClipboardCheck aria-hidden="true" /> Evaluate a submission
+                  </Button>
+                )}
               </div>
             )}
           </section>
         )}
 
         <footer className="workspace-footer">
-          <span><ClipboardCheck aria-hidden="true" /> RUBRIC WORKBENCH</span>
-          <span>{data.rubrics.length} rubric{data.rubrics.length === 1 ? "" : "s"} <span aria-hidden="true">·</span> {data.evaluations.length} evaluation{data.evaluations.length === 1 ? "" : "s"}</span>
+          <span>
+            <ClipboardCheck aria-hidden="true" /> RUBRIC WORKBENCH
+          </span>
+          <span>
+            {data.rubrics.length} rubric{data.rubrics.length === 1 ? "" : "s"}{" "}
+            <span aria-hidden="true">·</span> {data.evaluations.length} evaluation
+            {data.evaluations.length === 1 ? "" : "s"}
+          </span>
         </footer>
       </main>
     </div>
   );
 }
 
-function FeedbackSection({ title, items, tone }: { title: string; items: string[]; tone: "strength" | "improvement" | "next" }) {
+function FeedbackSection({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  tone: "strength" | "improvement" | "next";
+}) {
   return (
     <section className={`feedback-section feedback-section-${tone}`}>
       <h3>{title}</h3>
       <ul>
-        {items.map((item, index) => <li key={`${title}-${index}`}>{item}</li>)}
+        {items.map((item, index) => (
+          <li key={`${title}-${index}`}>{item}</li>
+        ))}
       </ul>
     </section>
   );

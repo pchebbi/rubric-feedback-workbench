@@ -27,9 +27,7 @@ describe("rubric workbench scoring and data", () => {
   it("calculates a weighted percentage from criterion scores", () => {
     const rubric = { id: "r", title: "Essay", criteria };
 
-    expect(
-      calculateWeightedPercentage(rubric, { a: 4, b: 2, c: 0 }),
-    ).toBe(50);
+    expect(calculateWeightedPercentage(rubric, { a: 4, b: 2, c: 0 })).toBe(50);
   });
 
   it("uses the documented 70 percent pass cutoff", () => {

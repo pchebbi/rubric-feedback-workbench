@@ -975,7 +975,10 @@
 
 .submissions-toolbar {
   display: grid;
-  grid-template-columns: minmax(210px, 1fr) minmax(140px, 0.56fr) minmax(125px, 0.43fr) minmax(145px, 0.52fr) auto;
+  grid-template-columns: minmax(210px, 1fr) minmax(140px, 0.56fr) minmax(125px, 0.43fr) minmax(
+      145px,
+      0.52fr
+    ) auto;
   align-items: end;
   gap: 12px;
   border-top: 1px solid var(--color-border);
