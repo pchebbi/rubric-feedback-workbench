@@ -476,6 +476,7 @@
 
 .rubric-title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 24px;
@@ -485,6 +486,35 @@
 
 .rubric-title-field {
   width: min(100%, 560px);
+}
+
+.rubric-title-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 7px;
+}
+
+.rubric-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rubric-save-status svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rubric-save-status-dirty {
+  color: var(--color-warning-foreground);
+}
+
+.rubric-save-status-saved {
+  color: var(--color-success);
 }
 
 .rubric-criterion-count {
@@ -568,6 +598,10 @@
   gap: 10px;
   border-top: 1px solid var(--color-border);
   padding-top: 17px;
+}
+
+.rubric-save-action {
+  margin-left: auto;
 }
 
 .weight-warning-note,
@@ -1426,6 +1460,10 @@
 
   .rubric-title-row {
     align-items: end;
+  }
+
+  .rubric-save-action {
+    margin-left: 0;
   }
 
   .evaluation-rubric-select {

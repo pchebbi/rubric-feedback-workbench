@@ -25,14 +25,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 import {
   calculateWeightedPercentage,
   createBackupJson,
   createCsvExport,
   createDemoData,
   createFeedbackDraft,
+  createRubricSaveSnapshots,
   clearInvalidWorkbenchStorage,
   getEvaluationResult,
+  hasUnsavedRubricChanges,
   isWorkbenchData,
   normalizeCriteriaWeights,
   parseBackupJson,
@@ -122,6 +125,9 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [data, setData] = useState<WorkbenchData>(() => createDemoData());
+  const [savedRubricSnapshots, setSavedRubricSnapshots] = useState<Record<string, string>>(() =>
+    createRubricSaveSnapshots(createDemoData().rubrics),
+  );
   const [isHydrated, setIsHydrated] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [activeView, setActiveView] = useState<ViewKey>("builder");
@@ -147,6 +153,7 @@ function Index() {
 
   const activeRubric =
     data.rubrics.find((rubric) => rubric.id === data.activeRubricId) ?? data.rubrics[0];
+  const activeRubricIsUnsaved = hasUnsavedRubricChanges(activeRubric, savedRubricSnapshots);
   const totalWeight =
     activeRubric?.criteria.reduce((sum, criterion) => sum + criterion.weight, 0) ?? 0;
   const weightsAreValid = activeRubric !== undefined && Math.abs(totalWeight - 100) < 0.001;
@@ -161,8 +168,10 @@ function Index() {
       const saved = window.localStorage.getItem(WORKBENCH_STORAGE_KEY);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (isWorkbenchData(parsed)) setData(parsed);
-        else clearInvalidWorkbenchStorage(window.localStorage);
+        if (isWorkbenchData(parsed)) {
+          setData(parsed);
+          setSavedRubricSnapshots(createRubricSaveSnapshots(parsed.rubrics));
+        } else clearInvalidWorkbenchStorage(window.localStorage);
       }
     } catch {
       setStorageError(true);
@@ -204,6 +213,22 @@ function Index() {
       return sortOrder === "oldest" ? dateDifference : -dateDifference;
     });
   }, [data.evaluations, minimumScore, search, sortOrder, statusFilter]);
+
+  function saveActiveRubric() {
+    if (!activeRubric) return;
+    try {
+      window.localStorage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(data));
+      setSavedRubricSnapshots((current) => ({
+        ...current,
+        [activeRubric.id]: JSON.stringify(activeRubric),
+      }));
+      setStorageError(false);
+      toast.success(`Rubric “${activeRubric.title.trim() || "Untitled rubric"}” saved.`);
+    } catch {
+      setStorageError(true);
+      toast.error("Rubric could not be saved in this browser.");
+    }
+  }
 
   function updateActiveRubric(update: (rubric: Rubric) => Rubric) {
     if (!activeRubric) return;
@@ -430,6 +455,7 @@ function Index() {
         return;
       }
       setData(imported);
+      setSavedRubricSnapshots(createRubricSaveSnapshots(imported.rubrics));
       setScores(
         makeScoreMap(imported.rubrics.find((rubric) => rubric.id === imported.activeRubricId)),
       );
@@ -450,6 +476,7 @@ function Index() {
     if (!confirmed) return;
     const demo = createDemoData();
     setData(demo);
+    setSavedRubricSnapshots(createRubricSaveSnapshots(demo.rubrics));
     setScores(makeScoreMap(demo.rubrics[0]));
     setLearnerName("");
     setSubmissionTitle("");
@@ -597,6 +624,9 @@ function Index() {
                 <Button onClick={addRubric}>
                   <Plus aria-hidden="true" /> New rubric
                 </Button>
+                <Button onClick={saveActiveRubric} disabled={!activeRubric}>
+                  <Save aria-hidden="true" /> Save Rubric
+                </Button>
               </div>
             </div>
 
@@ -660,9 +690,22 @@ function Index() {
                   }}
                 />
               </div>
-              <div className="rubric-criterion-count">
-                <span className="eyebrow">CRITERIA</span>
-                <strong>{activeRubric?.criteria.length ?? 0}</strong>
+              <div className="rubric-title-meta">
+                <span
+                  className={`rubric-save-status ${activeRubricIsUnsaved ? "rubric-save-status-dirty" : "rubric-save-status-saved"}`}
+                  aria-live="polite"
+                >
+                  {activeRubricIsUnsaved ? (
+                    <Save aria-hidden="true" />
+                  ) : (
+                    <Check aria-hidden="true" />
+                  )}
+                  {activeRubricIsUnsaved ? "Unsaved changes" : "Saved"}
+                </span>
+                <div className="rubric-criterion-count">
+                  <span className="eyebrow">CRITERIA</span>
+                  <strong>{activeRubric?.criteria.length ?? 0}</strong>
+                </div>
               </div>
             </div>
 
@@ -788,6 +831,14 @@ function Index() {
                 disabled={!activeRubric || activeRubric.criteria.length === 0 || weightsAreValid}
               >
                 <Check aria-hidden="true" /> Normalize to 100%
+              </Button>
+              <Button
+                className="rubric-save-action"
+                variant="outline"
+                onClick={saveActiveRubric}
+                disabled={!activeRubric}
+              >
+                <Save aria-hidden="true" /> Save Rubric
               </Button>
             </div>
           </section>

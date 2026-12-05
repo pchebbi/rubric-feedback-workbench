@@ -6,6 +6,8 @@ import {
   createBackupJson,
   createDemoData,
   getEvaluationResult,
+  createRubricSaveSnapshots,
+  hasUnsavedRubricChanges,
   normalizeCriteriaWeights,
   parseBackupJson,
   WORKBENCH_STORAGE_KEY,
@@ -35,6 +37,19 @@ describe("rubric workbench scoring and data", () => {
   it("uses the documented 70 percent pass cutoff", () => {
     expect(getEvaluationResult(70)).toEqual({ grade: "C", status: "pass" });
     expect(getEvaluationResult(69.9).status).toBe("needs-revision");
+  });
+
+  it("marks rubric edits unsaved until the current version is explicitly saved", () => {
+    const rubric = createDemoData().rubrics[0];
+    expect(rubric).toBeDefined();
+    if (!rubric) return;
+
+    const savedSnapshots = createRubricSaveSnapshots([rubric]);
+    expect(hasUnsavedRubricChanges(rubric, savedSnapshots)).toBe(false);
+    expect(
+      hasUnsavedRubricChanges({ ...rubric, title: "Revised assessment" }, savedSnapshots),
+    ).toBe(true);
+    expect(hasUnsavedRubricChanges({ ...rubric, id: "new-rubric" }, savedSnapshots)).toBe(true);
   });
 
   it("round-trips the versioned JSON backup", () => {

@@ -50,6 +50,17 @@ function copyRubric(rubric: Rubric): Rubric {
   };
 }
 
+export function createRubricSaveSnapshots(rubrics: Rubric[]): Record<string, string> {
+  return Object.fromEntries(rubrics.map((rubric) => [rubric.id, JSON.stringify(rubric)]));
+}
+
+export function hasUnsavedRubricChanges(
+  rubric: Rubric | undefined,
+  savedSnapshots: Record<string, string>,
+): boolean {
+  return rubric !== undefined && savedSnapshots[rubric.id] !== JSON.stringify(rubric);
+}
+
 export function createDemoData(): WorkbenchData {
   const rubric: Rubric = {
     id: "rubric-analytical-writing",
