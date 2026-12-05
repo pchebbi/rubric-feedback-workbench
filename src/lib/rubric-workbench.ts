@@ -41,6 +41,7 @@ export interface WorkbenchData {
 
 export const PASS_THRESHOLD = 70;
 export const BACKUP_VERSION = 1;
+export const WORKBENCH_STORAGE_KEY = "rubric-workbench-data-v1";
 
 function copyRubric(rubric: Rubric): Rubric {
   return {
@@ -364,6 +365,27 @@ export function isWorkbenchData(value: unknown): value is WorkbenchData {
     value["evaluations"].every(isEvaluation) &&
     typeof value["activeRubricId"] === "string"
   );
+}
+
+export function clearInvalidWorkbenchStorage(
+  storage: Pick<Storage, "getItem" | "removeItem">,
+): void {
+  let hasValidData = false;
+  try {
+    const saved = storage.getItem(WORKBENCH_STORAGE_KEY);
+    if (saved === null) return;
+    hasValidData = isWorkbenchData(JSON.parse(saved));
+  } catch {
+    hasValidData = false;
+  }
+
+  if (!hasValidData) {
+    try {
+      storage.removeItem(WORKBENCH_STORAGE_KEY);
+    } catch {
+      // Storage may be disabled or unavailable; recovery still continues in memory.
+    }
+  }
 }
 
 export function parseBackupJson(text: string): WorkbenchData {

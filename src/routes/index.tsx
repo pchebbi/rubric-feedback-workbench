@@ -31,19 +31,19 @@ import {
   createCsvExport,
   createDemoData,
   createFeedbackDraft,
+  clearInvalidWorkbenchStorage,
   getEvaluationResult,
   isWorkbenchData,
   normalizeCriteriaWeights,
   parseBackupJson,
   PASS_THRESHOLD,
+  WORKBENCH_STORAGE_KEY,
   type Criterion,
   type Evaluation,
   type FeedbackDraft,
   type Rubric,
   type WorkbenchData,
 } from "@/lib/rubric-workbench";
-
-const STORAGE_KEY = "rubric-workbench-data-v1";
 
 type ViewKey = "builder" | "evaluate" | "submissions";
 type StatusFilter = "all" | "pass" | "needs-revision";
@@ -158,10 +158,11 @@ function Index() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = window.localStorage.getItem(WORKBENCH_STORAGE_KEY);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (isWorkbenchData(parsed)) setData(parsed);
+        else clearInvalidWorkbenchStorage(window.localStorage);
       }
     } catch {
       setStorageError(true);
@@ -172,7 +173,7 @@ function Index() {
   useEffect(() => {
     if (!isHydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      window.localStorage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(data));
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -650,12 +651,13 @@ function Index() {
                   placeholder="Name this assessment"
                   maxLength={100}
                   disabled={!activeRubric}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    const title = event.currentTarget.value;
                     updateActiveRubric((rubric) => ({
                       ...rubric,
-                      title: event.currentTarget.value,
-                    }))
-                  }
+                      title,
+                    }));
+                  }}
                 />
               </div>
               <div className="rubric-criterion-count">
@@ -687,9 +689,10 @@ function Index() {
                         value={criterion.name}
                         maxLength={80}
                         aria-label={`Criterion ${index + 1} name`}
-                        onChange={(event) =>
-                          updateCriterion(criterion.id, { name: event.currentTarget.value })
-                        }
+                        onChange={(event) => {
+                          const name = event.currentTarget.value;
+                          updateCriterion(criterion.id, { name });
+                        }}
                       />
                     </div>
                     <div className="field-group">
@@ -703,11 +706,10 @@ function Index() {
                         max="100"
                         step="0.1"
                         value={criterion.weight}
-                        onChange={(event) =>
-                          updateCriterion(criterion.id, {
-                            weight: Math.max(0, Number(event.currentTarget.value) || 0),
-                          })
-                        }
+                        onChange={(event) => {
+                          const value = event.currentTarget.value;
+                          updateCriterion(criterion.id, { weight: Math.max(0, Number(value) || 0) });
+                        }}
                       />
                     </div>
                     <div className="field-group">
@@ -721,14 +723,12 @@ function Index() {
                         max="20"
                         step="1"
                         value={criterion.maxScore}
-                        onChange={(event) =>
+                        onChange={(event) => {
+                          const value = event.currentTarget.value;
                           updateCriterion(criterion.id, {
-                            maxScore: Math.max(
-                              1,
-                              Math.min(20, Math.round(Number(event.currentTarget.value) || 1)),
-                            ),
-                          })
-                        }
+                            maxScore: Math.max(1, Math.min(20, Math.round(Number(value) || 1))),
+                          });
+                        }}
                       />
                     </div>
                     <div className="field-group criterion-notes-field">
@@ -741,9 +741,10 @@ function Index() {
                         rows={2}
                         maxLength={360}
                         placeholder="4: Exceeds · 3: Meets · 2: Developing · 1: Beginning · 0: Missing"
-                        onChange={(event) =>
-                          updateCriterion(criterion.id, { scoreNotes: event.currentTarget.value })
-                        }
+                        onChange={(event) => {
+                          const scoreNotes = event.currentTarget.value;
+                          updateCriterion(criterion.id, { scoreNotes });
+                        }}
                       />
                     </div>
                     <Button
@@ -855,7 +856,8 @@ function Index() {
                         placeholder="Name"
                         maxLength={100}
                         onChange={(event) => {
-                          setLearnerName(event.currentTarget.value);
+                          const value = event.currentTarget.value;
+                          setLearnerName(value);
                           setFormErrors({});
                           setDraft(null);
                         }}
@@ -880,7 +882,8 @@ function Index() {
                         placeholder="Title or reference ID"
                         maxLength={120}
                         onChange={(event) => {
-                          setSubmissionTitle(event.currentTarget.value);
+                          const value = event.currentTarget.value;
+                          setSubmissionTitle(value);
                           setFormErrors({});
                           setDraft(null);
                         }}
@@ -903,7 +906,8 @@ function Index() {
                       rows={4}
                       placeholder="Paste or type notes and submission excerpts"
                       onChange={(event) => {
-                        setSubmissionText(event.currentTarget.value);
+                        const value = event.currentTarget.value;
+                        setSubmissionText(value);
                         setDraft(null);
                       }}
                     />
@@ -970,9 +974,10 @@ function Index() {
                                 step="1"
                                 value={selectedScore}
                                 aria-label={`${criterion.name} score out of ${criterion.maxScore}`}
-                                onChange={(event) =>
-                                  updateScore(criterion, Number(event.currentTarget.value) || 0)
-                                }
+                                onChange={(event) => {
+                                  const value = event.currentTarget.value;
+                                  updateScore(criterion, Number(value) || 0);
+                                }}
                               />
                               <div
                                 className="quick-score-buttons"
@@ -1136,7 +1141,10 @@ function Index() {
                   aria-label="Search evaluations"
                   placeholder="Search learner, submission, rubric…"
                   value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    setSearch(value);
+                  }}
                 />
               </div>
               <div className="field-group compact-filter">
@@ -1167,7 +1175,10 @@ function Index() {
                     step="1"
                     placeholder="0"
                     value={minimumScore}
-                    onChange={(event) => setMinimumScore(event.currentTarget.value)}
+                    onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      setMinimumScore(value);
+                    }}
                   />
                   <span>%</span>
                 </div>

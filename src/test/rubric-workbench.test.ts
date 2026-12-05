@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   calculateWeightedPercentage,
+  clearInvalidWorkbenchStorage,
   createBackupJson,
   createDemoData,
   getEvaluationResult,
   normalizeCriteriaWeights,
   parseBackupJson,
+  WORKBENCH_STORAGE_KEY,
   type Criterion,
 } from "@/lib/rubric-workbench";
 
@@ -39,5 +41,37 @@ describe("rubric workbench scoring and data", () => {
     const data = createDemoData();
 
     expect(parseBackupJson(createBackupJson(data))).toEqual(data);
+  });
+
+  it("clears partial or corrupt saved data while preserving a valid workbench", () => {
+    const entries = new Map<string, string>([
+      [WORKBENCH_STORAGE_KEY, JSON.stringify({ rubrics: [null] })],
+    ]);
+    const storage = {
+      getItem: (key: string) => entries.get(key) ?? null,
+      removeItem: (key: string) => {
+        entries.delete(key);
+      },
+    };
+
+    clearInvalidWorkbenchStorage(storage);
+    expect(entries.has(WORKBENCH_STORAGE_KEY)).toBe(false);
+
+    entries.set(WORKBENCH_STORAGE_KEY, JSON.stringify(createDemoData()));
+    clearInvalidWorkbenchStorage(storage);
+    expect(entries.has(WORKBENCH_STORAGE_KEY)).toBe(true);
+  });
+
+  it("does not throw when browser storage is unavailable during recovery", () => {
+    const storage = {
+      getItem: () => {
+        throw new Error("Storage is unavailable");
+      },
+      removeItem: () => {
+        throw new Error("Storage is unavailable");
+      },
+    };
+
+    expect(() => clearInvalidWorkbenchStorage(storage)).not.toThrow();
   });
 });
