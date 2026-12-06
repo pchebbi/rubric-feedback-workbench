@@ -43,6 +43,18 @@ export const PASS_THRESHOLD = 70;
 export const BACKUP_VERSION = 1;
 export const WORKBENCH_STORAGE_KEY = "rubric-workbench-data-v1";
 
+export function writeWorkbenchData(
+  storage: Pick<Storage, "setItem">,
+  data: WorkbenchData,
+): boolean {
+  try {
+    storage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function copyRubric(rubric: Rubric): Rubric {
   return {
     ...rubric,

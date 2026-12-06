@@ -8,9 +8,11 @@ import {
   getEvaluationResult,
   createRubricSaveSnapshots,
   hasUnsavedRubricChanges,
+  isWorkbenchData,
   normalizeCriteriaWeights,
   parseBackupJson,
   WORKBENCH_STORAGE_KEY,
+  writeWorkbenchData,
   type Criterion,
 } from "@/lib/rubric-workbench";
 
@@ -56,6 +58,42 @@ describe("rubric workbench scoring and data", () => {
     const data = createDemoData();
 
     expect(parseBackupJson(createBackupJson(data))).toEqual(data);
+  });
+
+  it("writes saved rubric and evaluation changes for reload", () => {
+    const data = createDemoData();
+    const rubric = data.rubrics[0];
+    const evaluation = data.evaluations[0];
+    expect(rubric).toBeDefined();
+    expect(evaluation).toBeDefined();
+    if (!rubric || !evaluation) return;
+
+    const updatedData = {
+      ...data,
+      rubrics: [{ ...rubric, title: "Saved assessment title" }],
+      evaluations: [{ ...evaluation, learnerName: "Saved learner name" }],
+    };
+    const entries = new Map<string, string>();
+    const storage = { setItem: (key: string, value: string) => entries.set(key, value) };
+
+    expect(writeWorkbenchData(storage, updatedData)).toBe(true);
+    const saved = entries.get(WORKBENCH_STORAGE_KEY);
+    expect(saved).toBeDefined();
+    const parsed: unknown = JSON.parse(saved ?? "null");
+    expect(isWorkbenchData(parsed)).toBe(true);
+    if (!isWorkbenchData(parsed)) return;
+    expect(parsed.rubrics[0]?.title).toBe("Saved assessment title");
+    expect(parsed.evaluations[0]?.learnerName).toBe("Saved learner name");
+  });
+
+  it("returns a safe failure when localStorage writes are unavailable", () => {
+    const storage = {
+      setItem: () => {
+        throw new Error("Storage is unavailable");
+      },
+    };
+
+    expect(writeWorkbenchData(storage, createDemoData())).toBe(false);
   });
 
   it("clears partial or corrupt saved data while preserving a valid workbench", () => {

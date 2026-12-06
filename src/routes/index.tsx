@@ -41,6 +41,7 @@ import {
   parseBackupJson,
   PASS_THRESHOLD,
   WORKBENCH_STORAGE_KEY,
+  writeWorkbenchData,
   type Criterion,
   type Evaluation,
   type FeedbackDraft,
@@ -85,6 +86,15 @@ function downloadText(filename: string, text: string, mimeType: string) {
   link.download = filename;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function persistWorkbenchData(data: WorkbenchData) {
+  try {
+    return writeWorkbenchData(window.localStorage, data);
+  } catch {
+    // Accessing localStorage itself can throw in restricted browser contexts.
+    return false;
+  }
 }
 
 function feedbackAsText(draft: FeedbackDraft) {
@@ -171,6 +181,10 @@ function Index() {
         if (isWorkbenchData(parsed)) {
           setData(parsed);
           setSavedRubricSnapshots(createRubricSaveSnapshots(parsed.rubrics));
+          const restoredRubric =
+            parsed.rubrics.find((rubric) => rubric.id === parsed.activeRubricId) ??
+            parsed.rubrics[0];
+          setScores(makeScoreMap(restoredRubric));
         } else clearInvalidWorkbenchStorage(window.localStorage);
       }
     } catch {
@@ -181,12 +195,7 @@ function Index() {
 
   useEffect(() => {
     if (!isHydrated) return;
-    try {
-      window.localStorage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(data));
-      setStorageError(false);
-    } catch {
-      setStorageError(true);
-    }
+    setStorageError(!persistWorkbenchData(data));
   }, [data, isHydrated]);
 
   const filteredEvaluations = useMemo(() => {
@@ -216,18 +225,18 @@ function Index() {
 
   function saveActiveRubric() {
     if (!activeRubric) return;
-    try {
-      window.localStorage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(data));
-      setSavedRubricSnapshots((current) => ({
-        ...current,
-        [activeRubric.id]: JSON.stringify(activeRubric),
-      }));
-      setStorageError(false);
-      toast.success(`Rubric “${activeRubric.title.trim() || "Untitled rubric"}” saved.`);
-    } catch {
+    if (!persistWorkbenchData(data)) {
       setStorageError(true);
       toast.error("Rubric could not be saved in this browser.");
+      return;
     }
+
+    setSavedRubricSnapshots((current) => ({
+      ...current,
+      [activeRubric.id]: JSON.stringify(activeRubric),
+    }));
+    setStorageError(false);
+    toast.success(`Rubric “${activeRubric.title.trim() || "Untitled rubric"}” saved.`);
   }
 
   function updateActiveRubric(update: (rubric: Rubric) => Rubric) {
@@ -377,16 +386,25 @@ function Index() {
       savedAt: new Date().toISOString(),
     };
 
-    setData((current) => ({
-      ...current,
+    const nextData: WorkbenchData = {
+      ...data,
       evaluations: editingEvaluationId
-        ? current.evaluations.map((item) => (item.id === editingEvaluationId ? evaluation : item))
-        : [evaluation, ...current.evaluations],
-    }));
+        ? data.evaluations.map((item) => (item.id === editingEvaluationId ? evaluation : item))
+        : [evaluation, ...data.evaluations],
+    };
+    const persisted = persistWorkbenchData(nextData);
+    setData(nextData);
+    setStorageError(!persisted);
     setDraft(feedback);
     setEditingEvaluationId(evaluation.id);
     setFormErrors({});
-    setStatusMessage(editingEvaluationId ? "Evaluation changes saved." : "Evaluation saved.");
+    setStatusMessage(
+      persisted
+        ? editingEvaluationId
+          ? "Evaluation changes saved."
+          : "Evaluation saved."
+        : "Evaluation saved for this session, but browser storage is unavailable.",
+    );
   }
 
   function reloadEvaluation(evaluation: Evaluation) {
