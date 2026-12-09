@@ -35,7 +35,7 @@ All core flows were verified using structured test cases (`TC-01` and `TC-02`) c
 
 ## Running Locally
 ```bash
-git clone https://github.com/pchebbi/rubric-feedback-workbench
+git clone https://github.com/pchebbi/rubric-feedback-workbench.git
 cd workbench
 npm install
 npm run dev
