@@ -1,40 +1,41 @@
-# Rubric Feedback Workbench
+# Rubric Workbench — Standardized Assessment & Feedback Tool
 
-Build a responsive web application called "Rubric Workbench" for standardized rubric-based assessment and structured feedback drafting.
+A responsive React + TypeScript web application built through structured AI-assisted prototyping (**Lovable**) and verified with manual QA boundary, regression, and persistence testing.
 
-Core Workflows & Layout:
+## Problem Statement
+Grading student assignments or candidate assessments manually often introduces inconsistent scoring across criteria and repetitive feedback writing. **Rubric Workbench** standardizes evaluation by letting instructors or QA leads define weighted scoring rubrics, compute exact weighted percentages automatically, draft structured feedback, and export records.
 
-1. Top navigation / tabs with three views:
+## Key Features
+* **Rubric Builder:** Create custom evaluation rubrics with weighted criteria, explicit save controls, and `localStorage` persistence across page reloads.
+* **Weighted Evaluation Engine:** Computes weighted percentage totals accurately across multi-criteria rubrics (verified against manual hand calculations).
+* **Input Guardrails & Boundary Controls:** Enforces numeric score bounds (`0–10`), prevents invalid characters or negative entries, and handles empty notes safely without runtime crashes.
+* **Structured Feedback & Export:** Generates criterion-based feedback summaries and exports evaluation records to **CSV** and **JSON**.
 
-   - "Rubric Builder": Define an assessment title, add/edit/remove grading criteria (Criterion Name, Weight %, Max Score, and concise score-level notes), and see a live total weight indicator. Warn clearly if total weight is not 100%, and allow a one-click "Normalize to 100%" or "Load Sample Rubric" button.
+## Tech Stack
+* **Frontend:** React, TypeScript, Tailwind CSS, Vite
+* **Prototyping & Version Control:** Lovable (AI-assisted scaffolding & iterative debugging), GitHub Sync
+* **Quality Assurance:** Manual functional, boundary value, regression, and persistence testing
 
-   - "Evaluate Submission": Select an active rubric, enter a Learner/Candidate Name and Submission Title/ID, paste or type submission notes/text, score each criterion (numeric input + quick score buttons), and auto-calculate the weighted percentage and letter/status badge. Include a "Generate Feedback Draft" button that creates structured strengths, areas for improvement, and next steps from the criterion scores and notes, with one-click copy to clipboard and "Save Evaluation".
+---
 
-   - "Submissions & Export": View a searchable/filterable table of saved evaluations (filter by status/pass-fail or minimum score, sort by score or date), inspect or reload any saved evaluation, delete entries with confirmation, and export filtered records as CSV or JSON.
+## QA Verification & Defect Summary
 
-Data & Reliability:
+All core flows were verified using structured test cases (`TC-01` and `TC-02`) covering happy-path calculations, boundary limits (`0` and `max`), invalid inputs, state persistence, and file exports.
 
-- Persist rubrics and saved evaluations in browser localStorage automatically, plus include a "Reset Demo Data" option and a JSON backup import/export button.
+| Test ID | Test Area | Scenarios Verified | Outcome | Notes / Defect Tracking |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | Happy Path, Input Stability & Persistence | Text input stability (typing/Backspace), explicit rubric save, weighted calculation (`9/10` at 60% + `5/10` at 40% = `74%`), `Ctrl+R` reload | **Partial Pass** | Resolved global input-state crash during regression testing; rubric persistence passes on reload. Logged **DEF-01** for saved evaluations clearing on reload. |
+| **TC-02** | Boundary Values, Invalid Inputs & Exports | Zero (`0/10`) & max (`10/10`) boundaries, blank notes, invalid inputs (`-4`, `15`, `abc`), CSV & JSON downloads | **Partial Pass** | Numeric `0–10` bounds, blank-note handling, and CSV/JSON generation passed. Logged **DEF-02** where exports included only the latest session entry rather than full batch records. |
 
-- Keep the UI clean, accessible, high-contrast, and desktop-first with clear empty states and inline validation messages.
+### Known Limitations & Open Defects (Roadmap)
+* **DEF-01 (Evaluation Persistence):** Saved evaluations currently remain in active session memory but clear on full browser reload (`Ctrl+R`); scheduled for `localStorage` array persistence patch.
+* **DEF-02 (Multi-Record Export):** CSV/JSON exports currently serialize only the most recent submission rather than appending multiple session evaluations into a collection.
 
-This project was built with [Lovable](https://lovable.dev).
+---
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b5b25101-563c-4ba7-a9c5-ce009d84dc88).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+## Running Locally
+```bash
+git clone <your-github-repo-url>
+cd workbench
+npm install
 npm run dev
-```
